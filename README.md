@@ -106,5 +106,10 @@ cd frontend && npm run build && npm run lint
 | GET | `/api/pairing/recommendations` | público | Vinho e café para ocasião, prato, momento e sabor |
 | GET | `/api/products/{id}/brew-recipe` | público | Receita de extração do café |
 | GET | `/api/playlist/tracks` | público | Faixas de demonstração, com filtro `occasion` |
+| POST | `/api/sommelier/ask` | autenticado | Pergunta ao Sommelier (RAG textual, modo demonstrativo) |
+| GET | `/api/admin/metrics` | ADMIN | Assinantes ativos e pausados, taxa de troca, caixas montadas |
+| GET | `/api/admin/metrics/product-ratings` | ADMIN | Média de avaliações por produto (lote) |
+| GET | `/api/admin/churn-risk` | ADMIN | Risco de cancelamento por regra transparente (`docs/regras-de-churn.md`) |
+| GET | `/api/admin/subscriptions` | ADMIN | Assinaturas com filtro `status` e paginação |
 
 Os valores de demonstração estão em `app/services/pricing.py`. O webhook exige o cabeçalho `X-Webhook-Signature`, com HMAC-SHA256 do corpo usando `PAYMENT_WEBHOOK_SECRET`.

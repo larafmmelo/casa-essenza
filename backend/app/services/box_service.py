@@ -1,10 +1,11 @@
 """Caixa mensal: curadoria automática, troca de itens dentro da janela e tracker de entregas."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.clock import as_utc
 from app.core.exceptions import ConflictError, NotFoundError
 from app.models.box import BOX_STATUS_ORDER, Box, BoxChange, BoxItem, BoxStatus, BoxStatusChange
 from app.models.palate_profile import PalateProfile
@@ -72,13 +73,8 @@ def get_box_for_viewer(db: Session, box_id: int, viewer: User) -> Box:
     return box
 
 
-def _as_utc(moment: datetime) -> datetime:
-    # SQLite devolve datetimes sem fuso. Os valores gravados são sempre UTC, então tratamos como UTC.
-    return moment if moment.tzinfo is not None else moment.replace(tzinfo=timezone.utc)
-
-
 def is_swap_open(box: Box, now: datetime) -> bool:
-    return box.status == BoxStatus.CURADA and now <= _as_utc(box.swap_deadline)
+    return box.status == BoxStatus.CURADA and now <= as_utc(box.swap_deadline)
 
 
 def swap_item(
@@ -95,7 +91,7 @@ def swap_item(
         raise NotFoundError("Caixa não encontrada.")
     if box.status != BoxStatus.CURADA:
         raise ConflictError("A caixa já foi montada e não aceita mais trocas.")
-    if now > _as_utc(box.swap_deadline):
+    if now > as_utc(box.swap_deadline):
         raise ConflictError("A janela de troca de 48 horas está encerrada.")
 
     item = next((candidate for candidate in box.items if candidate.id == item_id), None)
