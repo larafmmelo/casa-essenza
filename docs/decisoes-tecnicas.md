@@ -153,3 +153,57 @@ Registro das decisões tomadas em cada etapa, com o motivo e as alternativas con
 - **Interface de assinatura e cupom em tempo real:** fica para a Etapa 7.
 - **Webhook é síncrono:** a rota é `async` para ler o corpo bruto, mas o acesso ao banco é síncrono. Para o volume de um projeto de portfólio isso basta; em produção, o processamento iria para uma fila.
 - **Cobrança automática por agenda:** a cobrança é disparada pelo administrador. Um agendador real fica fora do escopo.
+
+## Etapa 5: experiência do assinante
+
+### Curadoria automática pelo melhor percentual
+A caixa leva, para cada tipo do plano, o produto ativo com maior compatibilidade com o perfil de
+paladar. Empates saem pelo nome, então o resultado é estável. A curadoria exige assinatura ativa e perfil
+configurado, e só o ADMIN a dispara.
+
+### Janela de troca de 48 horas enforçada no servidor
+A janela começa na curadoria e a troca é recusada depois dela. O limite é inclusivo: trocar exatamente
+48 horas depois ainda é permitido. O servidor calcula o instante com o próprio relógio; o cliente não
+envia data. O campo `swap_open` na resposta é só informativo.
+
+### Datas em UTC com SQLite
+O SQLite devolve datetimes sem fuso. O serviço trata esses valores como UTC, que é como são gravados.
+Em PostgreSQL, a coluna já volta com fuso. Isso é uma limitação do banco de desenvolvimento e está
+registrada aqui para não ser esquecida.
+
+### Troca só com compatibilidade mínima de 60%
+Um substituto abaixo de 60% de compatibilidade com o perfil do assinante é recusado. O substituto
+também precisa ser ativo, do mesmo tipo e ainda não estar na caixa. Só o dono troca; administrador
+e outros assinantes recebem 404.
+
+### Tracker de entrega com avanço só para frente
+A caixa passa por CURADA, MONTADA, EM_TRANSITO e ENTREGUE, nessa ordem, sem pular etapas. Cada
+mudança fica no histórico. Assinante não altera o status.
+
+### Diário só para produtos recebidos
+Um registro de degustação só pode ser criado para produto que o assinante já recebeu em caixa
+entregue. Isso impede avaliar algo que nunca chegou. A nota vai de 1 a 5, com CHECK também no banco.
+
+### Foto validada pelo conteúdo
+O tipo da foto é detectado pela assinatura do arquivo (JPEG, PNG ou WEBP), não pelo nome nem pelo
+cabeçalho enviado pelo cliente. O limite é 3 MB, e a leitura para no limite + 1 byte. As fotos ficam
+em `uploads/`, fora do Git, e são apagadas junto com o registro. Só o dono lê a foto.
+
+### Harmonização por regras explícitas
+O Pairing Studio usa regras aditivas documentadas em `docs/regras-de-harmonizacao.md`, com limite de
+0 a 100. Não é um modelo de IA. Isso permite explicar cada sugestão com frases de justificativa.
+
+### Migração com valor padrão para coluna nova
+`harmonization_suggestion` é NOT NULL, então a migração define `server_default=''`. Sem isso, o
+upgrade falharia em bancos com produtos já cadastrados. Isso foi verificado com uma linha existente.
+
+### Receitas de extração e playlist de demonstração
+As receitas (V60 e prensa francesa) ficam no banco, com uma por café. A playlist tem apenas faixas
+fictícias de demonstração, sem áudio e sem link, marcadas com `is_demonstration`. Nenhuma música
+sem autorização é usada.
+
+### Pendências da Etapa 5
+- Brew Timer e player de playlist são interface e ficam para a Etapa 7.
+- Não há endpoint público de histórico de trocas de caixa; o modelo já guarda os registros.
+- Fotos são gravadas em disco local (`UPLOAD_DIR`). Armazenamento externo fica fora do escopo.
+- Migração e seed verificados em SQLite. A verificação em PostgreSQL não foi feita nesta etapa.

@@ -3,6 +3,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.admin import router as admin_router
+from app.api.boxes import router as boxes_router
+from app.api.experience import router as experience_router
+from app.api.pairing import router as pairing_router
+from app.api.tasting import router as tasting_router
 from app.api.catalog import router as catalog_router
 from app.api.auth import router as auth_router
 from app.api.health import router as health_router
@@ -41,6 +45,10 @@ def create_app() -> FastAPI:
     app.include_router(subscriptions_router, prefix="/api")
     app.include_router(billing_router, prefix="/api")
     app.include_router(webhooks_router, prefix="/api")
+    app.include_router(boxes_router, prefix="/api")
+    app.include_router(tasting_router, prefix="/api")
+    app.include_router(pairing_router, prefix="/api")
+    app.include_router(experience_router, prefix="/api")
     return app
 
 

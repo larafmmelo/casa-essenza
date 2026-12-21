@@ -15,6 +15,7 @@ import sys
 from sqlalchemy import select
 
 from app.core.database import SessionLocal
+from app.models.experience import BrewRecipe, PlaylistTrack
 from app.models.producer import Producer
 from app.models.product import Product, ProductType
 from app.models.region import Region
@@ -102,6 +103,58 @@ PRODUCTS = [
 ]
 
 
+# Sugestão curta de harmonização (texto de catálogo, dados fictícios).
+HARMONIZATION_BY_PRODUCT = {
+    "Syrah Reserva Alfa": "Carnes vermelhas grelhadas e queijos curados.",
+    "Riesling Seco Ômega": "Peixes leves e risoto de limão siciliano.",
+    "Sangiovese Gama": "Massas com molho de tomate e pratos com ervas.",
+    "Cerrado Natural Beta": "Sobremesas de chocolate e cafés da manhã com frutas.",
+    "Etíope Lavado Delta": "Cafés da manhã leves e sobremesas com frutas vermelhas.",
+    "Colombiano Torra Escura Épsilon": "Sobremesas com caramelo e cafés depois do jantar.",
+}
+
+# Receitas de extração dos cafés de filtro e prensa francesa (valores de referência para o timer).
+BREW_RECIPES = {
+    "Cerrado Natural Beta": {
+        "method": "V60",
+        "coffee_grams": 15,
+        "water_ml": 250,
+        "steps": [
+            {"name": "Pré-infusão", "seconds": 30, "water_ml": 40},
+            {"name": "Primeira despejada", "seconds": 45, "water_ml": 110},
+            {"name": "Despejada final", "seconds": 60, "water_ml": 100},
+        ],
+    },
+    "Etíope Lavado Delta": {
+        "method": "V60",
+        "coffee_grams": 15,
+        "water_ml": 250,
+        "steps": [
+            {"name": "Pré-infusão", "seconds": 30, "water_ml": 40},
+            {"name": "Primeira despejada", "seconds": 45, "water_ml": 110},
+            {"name": "Despejada final", "seconds": 60, "water_ml": 100},
+        ],
+    },
+    "Colombiano Torra Escura Épsilon": {
+        "method": "Prensa francesa",
+        "coffee_grams": 30,
+        "water_ml": 500,
+        "steps": [
+            {"name": "Infusão", "seconds": 240, "water_ml": 500},
+            {"name": "Remover a espuma e servir", "seconds": 30, "water_ml": 0},
+        ],
+    },
+}
+
+# Faixas de DEMONSTRAÇÃO: títulos e artistas fictícios, sem áudio e sem link.
+PLAYLIST_TRACKS = [
+    {"title": "Faixa de demonstração 1", "artist": "Artista fictício", "occasion": "JANTAR_SEXTA"},
+    {"title": "Faixa de demonstração 2", "artist": "Artista fictício", "occasion": "DOMINGO_CHUVOSO"},
+    {"title": "Faixa de demonstração 3", "artist": "Artista fictício", "occasion": "TRABALHO_FOCADO"},
+    {"title": "Faixa de demonstração 4", "artist": "Artista fictício", "occasion": "CAFE_MANHA_ESPECIAL"},
+]
+
+
 def main() -> int:
     with SessionLocal() as db:
         regions = {}
@@ -124,7 +177,11 @@ def main() -> int:
 
         created = 0
         for item in PRODUCTS:
-            if db.scalar(select(Product).where(Product.name == item["name"])) is not None:
+            existing = db.scalar(select(Product).where(Product.name == item["name"]))
+            if existing is not None:
+                # Preenche a harmonização só quando estiver vazia: não sobrescreve edições do administrador.
+                if not existing.harmonization_suggestion:
+                    existing.harmonization_suggestion = HARMONIZATION_BY_PRODUCT.get(item["name"], "")
                 continue
             data = {
                 key: value
@@ -136,13 +193,30 @@ def main() -> int:
                     **data,
                     producer_id=producers[item["producer"]].id,
                     region_id=regions[item["region"]].id,
+                    harmonization_suggestion=HARMONIZATION_BY_PRODUCT.get(item["name"], ""),
                 )
             )
             created += 1
 
+        db.flush()
+        for name, recipe in BREW_RECIPES.items():
+            product = db.scalar(select(Product).where(Product.name == name))
+            if product is not None and db.scalar(select(BrewRecipe).where(BrewRecipe.product_id == product.id)) is None:
+                db.add(BrewRecipe(product_id=product.id, **recipe))
+
+        tracks_created = 0
+        for track in PLAYLIST_TRACKS:
+            if db.scalar(select(PlaylistTrack).where(PlaylistTrack.title == track["title"])) is None:
+                db.add(PlaylistTrack(**track, is_demonstration=True))
+                tracks_created += 1
+
         db.commit()
 
-    logger.info("Catálogo de demonstração: %d produto(s) novo(s).", created)
+    logger.info(
+        "Catálogo de demonstração: %d produto(s) novo(s), %d faixa(s) de demonstração nova(s).",
+        created,
+        tracks_created,
+    )
     return 0
 
 
