@@ -74,3 +74,35 @@ Registro das decisões tomadas em cada etapa, com o motivo e as alternativas con
 - **Timestamps no SQLite** saem sem fuso horário. No PostgreSQL, com `timestamptz`, a resposta já sai com o fuso.
 - **Sem recuperação de senha:** fica para o módulo de recuperação simulada, se houver tempo para implementá-lo com segurança.
 - **Sem telas de login e cadastro:** a interface entra na Etapa 7.
+
+## Etapa 3: catálogo e curadoria (Palate Matrix)
+
+### Compatibilidade como média linear, com pesos iguais
+- **Motivo:** cada dimensão contribui com `1 - |preferência - atributo| / 100`, e o match é a média arredondada. É fácil de explicar em entrevista e de testar com exemplos calculados à mão.
+- **Alternativas:** pesos por dimensão ou distância euclidiana. São mais precisas, mas mais difíceis de justificar sem dados reais de análise sensorial.
+- **Documentação e testes:** a regra está em `docs/regras-de-compatibilidade.md` e é coberta por `tests/test_palate_match.py`.
+
+### Cálculo no backend
+- **Motivo:** o documento do projeto exige que o percentual seja calculado no servidor. A interface apenas mostra o resultado.
+
+### Dimensões com escala 0-100 e restrições no banco
+- **Motivo:** o `CHECK` impede valores fora da faixa mesmo que uma regra de validação seja contornada. O teste `test_database_rejects_score_out_of_range` cobre isso.
+
+### Produto desativado em vez de apagado
+- **Motivo:** produtos que já foram entregues a assinantes precisam manter o histórico. A rota `DELETE` apenas marca `is_active = false`, e o catálogo público deixa de mostrar o produto.
+
+### Leitura pública e escrita restrita ao administrador
+- **Motivo:** o catálogo é a vitrine do produto. Só o administrador cadastra e altera itens, com o mesmo `require_role` da Etapa 2.
+
+### Perfil com um registro por usuário e upsert
+- **Motivo:** `PUT /api/palate-profile` cria ou atualiza com uma única operação. `user_id` tem índice único, e a exclusão do usuário apaga o perfil em cascata.
+
+### Seed de catálogo com dados fictícios
+- **Motivo:** permite testar o match com dados coerentes. Os produtores são inventados e os valores sensoriais são ilustrativos, não análises reais. Regiões são regiões geográficas reais.
+
+### Swap de produtos adiado para a Etapa 5
+- **Motivo:** a troca de itens depende da box mensal, que só existe nas etapas 4 e 5. Implementar a troca agora exigiria uma box provisória que seria refeita depois.
+- **Decisão:** a regra das 48 horas e a verificação de compatibilidade dos substitutos entram junto com a box.
+
+### Palate Matrix sem interface nesta etapa
+- **Motivo:** os sliders e o gráfico de radar dependem do frontend, que está previsto para a Etapa 7. O backend já expõe tudo o que a interface precisa.
