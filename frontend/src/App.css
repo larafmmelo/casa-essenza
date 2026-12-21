@@ -1,0 +1,25 @@
+.app {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5);
+}
+
+.app__header {
+  margin-bottom: var(--space-6);
+}
+
+.app__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--color-bordeaux);
+}
+
+.app__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 7vw, 4.5rem);
+  line-height: 1;
+  margin: var(--space-3) 0 0;
+  color: var(--color-espresso);
+}

@@ -1,0 +1,10 @@
+# Sobe a API em contêiner. O frontend continua rodando com `npm run dev`
+# (o proxy do Vite aponta para 127.0.0.1:8000, que este serviço expõe).
+services:
+  api:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: ./backend/.env
+        required: false

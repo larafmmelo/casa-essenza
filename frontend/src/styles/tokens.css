@@ -1,0 +1,24 @@
+/* Tokens de design da CASA ESSENZA. Componentes consomem estas variáveis
+   em vez de repetir valores, para manter a identidade consistente. */
+:root {
+  --color-cream: #f6f2ea;
+  --color-bordeaux: #5e1f2e;
+  --color-espresso: #2a1d19;
+  --color-chrome: #c9ced6;
+  --color-ice-blue: #dce3f5;
+  --color-soft-black: #151414;
+
+  /* Fallbacks serifados e monoespaçados até as fontes serem carregadas (etapa 7). */
+  --font-display: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  --font-body: Georgia, 'Times New Roman', serif;
+  --font-mono: 'Space Mono', 'IBM Plex Mono', ui-monospace, monospace;
+
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  --radius-pill: 999px;
+  --radius-card: 6px;
+}
