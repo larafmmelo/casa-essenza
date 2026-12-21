@@ -19,3 +19,8 @@ class InvalidCredentialsError(AppError):
     # A mesma mensagem para e-mail inexistente e senha errada, para não revelar contas cadastradas.
     def __init__(self) -> None:
         super().__init__(401, "E-mail ou senha incorretos.")
+
+
+class NotFoundError(AppError):
+    def __init__(self, detail: str) -> None:
+        super().__init__(404, detail)
