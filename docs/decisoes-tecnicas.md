@@ -207,3 +207,39 @@ sem autorização é usada.
 - Não há endpoint público de histórico de trocas de caixa; o modelo já guarda os registros.
 - Fotos são gravadas em disco local (`UPLOAD_DIR`). Armazenamento externo fica fora do escopo.
 - Migração e seed verificados em SQLite. A verificação em PostgreSQL não foi feita nesta etapa.
+
+## Etapa 6: Sommelier, RAG e painel administrativo
+
+### RAG por busca textual, sem modelo de linguagem
+A recuperação compara termos normalizados (sem acento, minúsculas) das fichas com a pergunta. Tipo
+(vinho ou café) filtra e reforça. Termos sensoriais como "doce" ou "leve" pontuam só quando o valor
+cadastrado é claramente alto (70 ou mais) ou baixo (30 ou menos). A busca vetorial fica como evolução.
+
+### Modo demonstrativo identificado
+Nenhuma chamada a LLM existe nesta versão. A resposta é montada a partir dos campos cadastrados e
+sempre declara o modo demonstrativo. A integração real com um modelo de linguagem é pendência.
+
+### Critérios sem dado são declarados
+O catálogo não registra amargor. Se a pergunta cita amargor, a resposta diz que a ficha não registra o
+critério, em vez de inventar uma característica.
+
+### Churn como regra transparente
+A regra soma pontos por sinais explícitos, documentada em `docs/regras-de-churn.md`. Não é apresentada
+como machine learning.
+
+### Métricas com fórmula escrita
+Taxa de troca, médias por lote e contagens têm fórmulas explícitas, documentadas no mesmo arquivo.
+
+### Painel como API nesta etapa
+O painel administrativo é exposto como endpoints `ADMIN` (`/api/admin/metrics`, `/churn-risk`,
+`/subscriptions`, `/metrics/product-ratings`). A interface visual fica para a Etapa 7.
+
+### Datas com SQLite
+A regra de churn compara datas gravadas em UTC. No SQLite, a comparação usa datas sem fuso. Em
+PostgreSQL, a comparação com `timestamptz` precisa ser revista antes de publicar.
+
+### Pendências da Etapa 6
+- Integração real com LLM: não implementada. O modo demonstrativo é o único existente.
+- Busca vetorial: não implementada, só busca textual.
+- Painel visual e gerenciamento de lotes em tela: Etapa 7. Lotes ainda são o campo `lot_or_vintage`.
+- Pesos do churn não calibrados com dados reais.

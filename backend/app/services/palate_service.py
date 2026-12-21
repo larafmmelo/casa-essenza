@@ -66,3 +66,8 @@ def list_matches(
     ]
     # Desempate por nome para a ordem ser estável entre execuções.
     return sorted(scored, key=lambda item: (-item[1], item[0].name))
+
+
+def get_profile_or_none(db: Session, user: User) -> PalateProfile | None:
+    """Perfil do usuário ou None. Usado por rotas que se adaptam ao perfil quando ele existe."""
+    return db.scalar(select(PalateProfile).where(PalateProfile.user_id == user.id))
