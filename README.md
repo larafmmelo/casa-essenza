@@ -94,5 +94,17 @@ cd frontend && npm run build && npm run lint
 | POST | `/api/subscriptions/{id}/charges` | ADMIN | Cobrança simulada (`APROVADO`, `FALHA` ou `RETRY`), com cabeçalho `Idempotency-Key` |
 | POST | `/api/subscriptions/{id}/charges/retry` | ADMIN | Nova tentativa para uma cobrança pendente (`RETRY`), limitada a 3 por período |
 | POST | `/api/webhooks/payments` | assinatura HMAC | Evento simulado do provedor, aceito uma única vez por `event_id` |
+| POST | `/api/subscriptions/{id}/boxes` | ADMIN | Monta a caixa da próxima edição com o melhor percentual por tipo |
+| GET | `/api/subscriptions/{id}/boxes` | dono ou ADMIN | Caixas da assinatura |
+| GET | `/api/boxes/{id}` | dono ou ADMIN | Detalhe da caixa, com `swap_open` |
+| POST | `/api/boxes/{id}/items/{item_id}/swap` | dono | Troca um item dentro de 48 horas (compatibilidade mínima de 60%) |
+| POST | `/api/boxes/{id}/status` | ADMIN | Avança o tracker: MONTADA, EM_TRANSITO, ENTREGUE |
+| GET | `/api/boxes/{id}/status-history` | dono ou ADMIN | Histórico do tracker de entrega |
+| GET / POST | `/api/tasting-notes` | autenticado | Diário de degustação (só produtos recebidos em caixa entregue) |
+| GET / PATCH / DELETE | `/api/tasting-notes/{id}` | dono | Leitura, edição e exclusão do registro |
+| POST / GET | `/api/tasting-notes/{id}/photo` | dono | Foto JPEG, PNG ou WEBP de até 3 MB |
+| GET | `/api/pairing/recommendations` | público | Vinho e café para ocasião, prato, momento e sabor |
+| GET | `/api/products/{id}/brew-recipe` | público | Receita de extração do café |
+| GET | `/api/playlist/tracks` | público | Faixas de demonstração, com filtro `occasion` |
 
 Os valores de demonstração estão em `app/services/pricing.py`. O webhook exige o cabeçalho `X-Webhook-Signature`, com HMAC-SHA256 do corpo usando `PAYMENT_WEBHOOK_SECRET`.

@@ -35,6 +35,9 @@ class Settings(BaseSettings):
     # Segredo HMAC dos webhooks simulados. Sem ele, o endpoint de webhook recusa requisições.
     payment_webhook_secret: str | None = Field(default=None, min_length=32)
 
+    # Pasta das fotos do diário de degustação. Fica fora do Git.
+    upload_dir: str = "uploads"
+
 
 @lru_cache
 def get_settings() -> Settings:

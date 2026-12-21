@@ -37,6 +37,7 @@ class Product(Base):
     lot_or_vintage: Mapped[str] = mapped_column(String(40))
     tasting_notes: Mapped[list[str]] = mapped_column(JSON, default=list)
     preparation: Mapped[str] = mapped_column(String(200))
+    harmonization_suggestion: Mapped[str] = mapped_column(String(200), default="", server_default="")
 
     # Escala 0-100 para cada dimensão. Em vinhos, "intensity" é o tanino; em cafés, a torra.
     acidity: Mapped[int] = mapped_column(Integer)

@@ -25,3 +25,6 @@ npm-debug.log*
 !.vscode/extensions.json
 .idea/
 .DS_Store
+
+# Fotos enviadas pelo diário de degustação (dados de usuário, fora do Git)
+backend/uploads/

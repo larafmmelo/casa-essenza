@@ -40,6 +40,7 @@ class ProductCreate(BaseModel):
     lot_or_vintage: str = Field(min_length=1, max_length=40)
     tasting_notes: list[str] = Field(min_length=1, max_length=10)
     preparation: str = Field(min_length=3, max_length=200)
+    harmonization_suggestion: str = Field(default="", max_length=200)
     acidity: Score
     body: Score
     sweetness: Score
@@ -58,6 +59,7 @@ class ProductUpdate(BaseModel):
     lot_or_vintage: str | None = Field(default=None, min_length=1, max_length=40)
     tasting_notes: list[str] | None = Field(default=None, min_length=1, max_length=10)
     preparation: str | None = Field(default=None, min_length=3, max_length=200)
+    harmonization_suggestion: str | None = Field(default=None, max_length=200)
     acidity: Score | None = None
     body: Score | None = None
     sweetness: Score | None = None
@@ -78,6 +80,7 @@ class ProductPublic(BaseModel):
     lot_or_vintage: str
     tasting_notes: list[str]
     preparation: str
+    harmonization_suggestion: str
     acidity: int
     body: int
     sweetness: int
