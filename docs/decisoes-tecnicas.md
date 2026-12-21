@@ -106,3 +106,50 @@ Registro das decisões tomadas em cada etapa, com o motivo e as alternativas con
 
 ### Palate Matrix sem interface nesta etapa
 - **Motivo:** os sliders e o gráfico de radar dependem do frontend, que está previsto para a Etapa 7. O backend já expõe tudo o que a interface precisa.
+
+## Etapa 4: assinaturas e cobrança
+
+### Cobrança simulada sem integração de pagamento
+- **Motivo:** o documento do projeto proíbe pagamentos reais e dados de cartão. O resultado da cobrança (`APROVADO`, `FALHA` ou `RETRY`) é informado pelo administrador, o que mostra o fluxo sem fingir um gateway.
+- **Alternativa:** um gateway de teste externo. Ficaria dependente de terceiros e de chaves de API para algo que precisa ser demonstrável offline.
+
+### Idempotência pela chave do cliente, com o pedido guardado na tentativa
+- **Motivo:** o cabeçalho `Idempotency-Key` é único por tentativa. Repetir a mesma chave com o mesmo pedido devolve a tentativa existente, sem cobrar de novo. Com outro pedido, responde 409.
+- **Detalhe:** a coluna `requested_outcome` guarda o resultado pedido, porque o `status` muda depois (um `RETRY` vira `FALHA` quando há nova tentativa).
+
+### Bloqueio de cobrança duplicada no banco
+- **Motivo:** um índice único parcial impede duas cobranças `APROVADO` na mesma assinatura e no mesmo período, mesmo com chaves diferentes ou requisições simultâneas.
+- **Teste:** `test_database_blocks_two_approved_charges_for_same_period`.
+
+### Nova tentativa limitada a três por período
+- **Motivo:** evita cobranças infinitas. Cada nova tentativa encerra a anterior como `FALHA`, sem apagar o histórico. Ao atingir o limite, a cobrança é encerrada como falha e a API responde 409.
+- **Alternativa:** tentativas com intervalo de tempo (backoff). Exigiria um agendador, que só faz sentido com um processo em segundo plano.
+
+### Uma assinatura aberta por assinante
+- **Motivo:** um índice único parcial (`status != CANCELADA`) garante a regra. A checagem no serviço só melhora a mensagem de erro.
+- **Após cancelar**, o assinante pode assinar de novo, porque a assinatura cancelada sai do índice.
+
+### Transições de status em uma tabela
+- **Motivo:** `ALLOWED_TRANSITIONS` deixa explícito o que é permitido. `CANCELADA` é final. Cada mudança é gravada em `subscription_status_changes`.
+
+### Pausa não altera a data de cobrança
+- **Motivo:** a regra de negócio não especifica o contrário. Ao retomar, a próxima cobrança segue a data original, e uma assinatura pausada não é cobrada.
+- **Pendência:** se o negócio quiser estender o período pausado, isso entra como ajuste na Etapa 5.
+
+### Webhook com HMAC-SHA256 sobre o corpo bruto
+- **Motivo:** a assinatura é conferida antes de qualquer interpretação do JSON, com `hmac.compare_digest` para evitar ataques de tempo.
+- **Deduplicação:** `event_id` é único. Um evento repetido responde `duplicado` e não é processado de novo.
+- **Sem segredo configurado**, o endpoint responde 503, para não aceitar eventos sem verificação.
+
+### Cupom e preços em centavos inteiros
+- **Motivo:** evita erros de arredondamento com ponto flutuante. O desconto é arredondado para baixo, em centavos.
+- **Valores fictícios** em `app/services/pricing.py`, documentados como tal.
+
+### PDF com ReportLab e fontes padrão
+- **Motivo:** o documento do projeto indica ReportLab. As fontes padrão (Helvetica) não exigem arquivos externos, o que mantém o PDF reproduzível.
+- **Verificação:** o texto do PDF foi extraído e conferido, incluindo os cálculos do cupom.
+
+### Pendências da Etapa 4
+- **Interface de assinatura e cupom em tempo real:** fica para a Etapa 7.
+- **Webhook é síncrono:** a rota é `async` para ler o corpo bruto, mas o acesso ao banco é síncrono. Para o volume de um projeto de portfólio isso basta; em produção, o processamento iria para uma fila.
+- **Cobrança automática por agenda:** a cobrança é disparada pelo administrador. Um agendador real fica fora do escopo.

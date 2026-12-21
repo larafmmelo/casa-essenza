@@ -24,3 +24,10 @@ class InvalidCredentialsError(AppError):
 class NotFoundError(AppError):
     def __init__(self, detail: str) -> None:
         super().__init__(404, detail)
+
+
+class ConflictError(AppError):
+    """Operação incompatível com o estado atual do recurso (HTTP 409)."""
+
+    def __init__(self, detail: str) -> None:
+        super().__init__(409, detail)

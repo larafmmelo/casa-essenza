@@ -32,6 +32,9 @@ class Settings(BaseSettings):
     admin_seed_email: str | None = None
     admin_seed_password: str | None = None
 
+    # Segredo HMAC dos webhooks simulados. Sem ele, o endpoint de webhook recusa requisições.
+    payment_webhook_secret: str | None = Field(default=None, min_length=32)
+
 
 @lru_cache
 def get_settings() -> Settings:

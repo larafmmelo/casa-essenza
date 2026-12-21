@@ -1,4 +1,5 @@
 import os
+from datetime import date
 
 # Precisa vir antes de importar a aplicação: a configuração é lida na importação.
 os.environ.setdefault("JWT_SECRET_KEY", "test-only-secret-key-with-more-than-32-characters")
@@ -71,3 +72,12 @@ def login_headers(client: TestClient):
         return {"Authorization": f"Bearer {response.json()['access_token']}"}
 
     return _login_headers
+
+
+@pytest.fixture
+def fixed_today(monkeypatch) -> date:
+    """Fixa a data de hoje nas rotas que dependem dela, para que os ciclos sejam previsíveis."""
+    today = date(2027, 1, 10)
+    monkeypatch.setattr("app.api.subscriptions.today_utc", lambda: today)
+    monkeypatch.setattr("app.api.simulator.today_utc", lambda: today)
+    return today
