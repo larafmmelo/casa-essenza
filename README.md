@@ -2,7 +2,7 @@
 
 Plataforma full stack de assinatura de vinhos e cafés especiais com curadoria personalizada e recomendações inteligentes.
 
-> **Status:** Etapa 3 (catálogo e curadoria). Há catálogo de vinhos e cafés, perfil de paladar e cálculo de compatibilidade no backend. Os dados de demonstração são **fictícios**. Assinaturas, boxes e entregas ainda não foram implementadas.
+> **Status:** Etapa 4 (assinaturas e cobrança). Há planos, simulador de cupom com PDF, ciclo de vida da assinatura e cobrança simulada com idempotência e webhook assinado. Todos os pagamentos e valores são **simulados e fictícios**. Boxes e entregas ainda não foram implementadas.
 
 ## Estrutura
 
@@ -78,3 +78,21 @@ Acesse http://127.0.0.1:5173. As chamadas para `/api` são encaminhadas ao backe
 cd backend && pytest
 cd frontend && npm run build && npm run lint
 ```
+
+### Endpoints de assinatura e cobrança
+
+| Método | Rota | Acesso | Descrição |
+|---|---|---|---|
+| GET | `/api/simulator/quote` | público | Cupom com produtos, desconto, frete e total do ciclo |
+| POST | `/api/subscriptions` | autenticado | Cria a assinatura (uma aberta por assinante) |
+| GET | `/api/subscriptions` | autenticado | Assinaturas do próprio assinante |
+| GET | `/api/subscriptions/{id}` | dono ou ADMIN | Detalhe da assinatura |
+| POST | `/api/subscriptions/{id}/pause`, `/resume`, `/cancel` | dono ou ADMIN | Muda o status, com transições validadas |
+| GET | `/api/subscriptions/{id}/status-history` | dono ou ADMIN | Histórico de mudanças de status |
+| GET | `/api/subscriptions/{id}/summary.pdf` | dono ou ADMIN | Resumo da assinatura em PDF |
+| GET | `/api/subscriptions/{id}/charges` | dono ou ADMIN | Histórico de tentativas de cobrança |
+| POST | `/api/subscriptions/{id}/charges` | ADMIN | Cobrança simulada (`APROVADO`, `FALHA` ou `RETRY`), com cabeçalho `Idempotency-Key` |
+| POST | `/api/subscriptions/{id}/charges/retry` | ADMIN | Nova tentativa para uma cobrança pendente (`RETRY`), limitada a 3 por período |
+| POST | `/api/webhooks/payments` | assinatura HMAC | Evento simulado do provedor, aceito uma única vez por `event_id` |
+
+Os valores de demonstração estão em `app/services/pricing.py`. O webhook exige o cabeçalho `X-Webhook-Signature`, com HMAC-SHA256 do corpo usando `PAYMENT_WEBHOOK_SECRET`.

@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
@@ -9,6 +9,9 @@ from app.core.database import get_db
 from app.core.security import InvalidTokenError, decode_access_token
 from app.models.user import User, UserRole
 from app.services.user_service import get_user_by_id
+
+# Chave enviada pelo cliente em cada cobrança. Repetir a chave não cobra de novo.
+IdempotencyKey = Annotated[str, Header(alias="Idempotency-Key", min_length=8, max_length=80)]
 
 # auto_error=False para devolver 401 (e não 403) quando o cabeçalho Authorization falta.
 _bearer_scheme = HTTPBearer(auto_error=False)
