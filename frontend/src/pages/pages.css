@@ -1,0 +1,86 @@
+/* Estilos das telas. Cores e espaçamentos vêm dos tokens em styles/tokens.css. */
+.page { display: grid; gap: var(--space-5); }
+.page__title { font-family: var(--font-display); font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 0; font-weight: 600; }
+.page__intro { margin: 0; max-width: 62ch; opacity: 0.85; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-bordeaux); margin: 0; }
+
+.section { border-top: 1px solid var(--color-chrome); padding-top: var(--space-5); display: grid; gap: var(--space-4); }
+.section__title { margin: 0; font-family: var(--font-display); font-size: 1.35rem; }
+
+.button {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  border: 1px solid var(--color-bordeaux); background: var(--color-bordeaux); color: var(--color-cream);
+  padding: 0.6rem 1.1rem; border-radius: var(--radius-pill); font: inherit; cursor: pointer; text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.button:hover { background: var(--color-espresso); border-color: var(--color-espresso); }
+.button:disabled { opacity: 0.5; cursor: not-allowed; }
+.button--ghost { background: transparent; color: var(--color-bordeaux); }
+.button--ghost:hover { background: var(--color-ice-blue); color: var(--color-espresso); }
+.button--small { padding: 0.35rem 0.75rem; font-size: 0.9rem; }
+
+.field { display: grid; gap: var(--space-2); }
+.field__label { font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.04em; }
+.field input, .field select, .field textarea {
+  font: inherit; padding: 0.6rem 0.75rem; border: 1px solid var(--color-chrome); border-radius: var(--radius-card);
+  background: #fff; color: var(--color-espresso); max-width: 100%;
+}
+.field textarea { min-height: 5rem; resize: vertical; }
+.field__error { color: var(--color-bordeaux); font-size: 0.9rem; margin: 0; }
+.field__hint { font-size: 0.85rem; margin: 0; opacity: 0.75; }
+
+.form { display: grid; gap: var(--space-4); max-width: 34rem; }
+.form__row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+
+.grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.card { background: #fff; border: 1px solid var(--color-chrome); border-radius: var(--radius-card); padding: var(--space-4); display: grid; gap: var(--space-2); align-content: start; }
+.card__title { margin: 0; font-family: var(--font-display); font-size: 1.1rem; }
+.card__meta { margin: 0; font-size: 0.9rem; opacity: 0.8; }
+.card__notes { margin: 0; font-size: 0.9rem; }
+.badge { display: inline-block; font-family: var(--font-mono); font-size: 0.72rem; padding: 0.15rem 0.6rem; border-radius: var(--radius-pill); border: 1px solid var(--color-espresso); justify-self: start; }
+.badge--alert { background: var(--color-bordeaux); color: var(--color-cream); border-color: var(--color-bordeaux); }
+
+.filters { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.chip { border: 1px solid var(--color-espresso); background: transparent; border-radius: var(--radius-pill); padding: 0.35rem 0.9rem; font: inherit; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--color-espresso); color: var(--color-cream); }
+
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.table th, .table td { text-align: left; padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--color-chrome); vertical-align: top; }
+.table th { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.04em; }
+
+.stats { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.stat { background: #fff; border: 1px solid var(--color-chrome); border-radius: var(--radius-card); padding: var(--space-4); }
+.stat__value { font-family: var(--font-display); font-size: 1.8rem; margin: 0; }
+.stat__label { margin: 0; font-family: var(--font-mono); font-size: 0.75rem; }
+
+.feedback { margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); border: 1px solid var(--color-espresso); }
+.feedback--error { border-color: var(--color-bordeaux); color: var(--color-bordeaux); }
+
+.chart-box { width: 100%; height: 320px; }
+.two-col { display: grid; gap: var(--space-5); grid-template-columns: 1fr; }
+@media (min-width: 900px) { .two-col { grid-template-columns: 1fr 1fr; } }
+
+.stars { font-family: var(--font-mono); letter-spacing: 0.1em; }
+.justify { margin: 0; padding-left: 1.1rem; font-size: 0.9rem; }
+
+.timer { display: grid; gap: var(--space-4); justify-items: start; }
+.timer__clock { font-family: var(--font-mono); font-size: clamp(3rem, 12vw, 6rem); margin: 0; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); width: 100%; }
+.steps li { border: 1px solid var(--color-chrome); border-radius: var(--radius-card); padding: var(--space-3); background: #fff; }
+.steps li[aria-current="step"] { border-color: var(--color-bordeaux); box-shadow: inset 4px 0 0 var(--color-bordeaux); }
+
+/* Mini-player com identidade Y2K: cromado, azul gelo e tipografia monoespaçada. Sem áudio. */
+.player {
+  max-width: 30rem; border-radius: 18px; padding: var(--space-4);
+  background: linear-gradient(160deg, var(--color-chrome), var(--color-ice-blue) 55%, #fff);
+  border: 2px solid var(--color-soft-black); box-shadow: 6px 6px 0 var(--color-soft-black);
+  display: grid; gap: var(--space-3); font-family: var(--font-mono);
+}
+.player__screen { background: var(--color-soft-black); color: var(--color-ice-blue); border-radius: 10px; padding: var(--space-3); display: grid; gap: 0.25rem; }
+.player__track { margin: 0; font-size: 1rem; }
+.player__artist { margin: 0; font-size: 0.85rem; opacity: 0.8; }
+.player__bar { height: 8px; border-radius: 999px; background: #3a3f4a; overflow: hidden; }
+.player__fill { height: 100%; background: var(--color-ice-blue); transition: width 300ms linear; }
+.player__controls { display: flex; gap: var(--space-2); justify-content: center; }
+.player__note { margin: 0; font-size: 0.78rem; }

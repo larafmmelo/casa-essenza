@@ -1,0 +1,41 @@
+/* Layout geral: cabeçalho com marca, navegação responsiva e área de conteúdo. */
+.shell { min-height: 100svh; display: grid; grid-template-rows: auto auto 1fr auto; }
+
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--color-espresso); color: var(--color-cream); padding: 0.5rem 1rem; z-index: 10; }
+.skip-link:focus { left: 1rem; top: 1rem; }
+
+.shell__header {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3);
+  padding: var(--space-4) clamp(1rem, 4vw, 3rem); border-bottom: 1px solid var(--color-chrome); background: var(--color-cream);
+  position: sticky; top: 0; z-index: 5;
+}
+
+.brand { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-espresso); text-decoration: none; }
+.brand__mark { color: var(--color-bordeaux); }
+.brand__name { font-family: var(--font-display); letter-spacing: 0.18em; font-size: 1rem; }
+
+.nav { display: flex; gap: var(--space-3); overflow-x: auto; max-width: 100%; padding-bottom: 2px; }
+.nav a {
+  display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; color: var(--color-espresso);
+  text-decoration: none; padding: 0.3rem 0.1rem; border-bottom: 2px solid transparent; transition: border-color 160ms ease;
+}
+.nav a:hover { border-bottom-color: var(--color-chrome); }
+.nav a[aria-current="page"] { border-bottom-color: var(--color-bordeaux); color: var(--color-bordeaux); }
+
+.shell__session { display: flex; align-items: center; gap: var(--space-3); }
+.shell__user { font-family: var(--font-mono); font-size: 0.85rem; }
+
+.timer-banner {
+  display: flex; align-items: center; gap: var(--space-2); padding: 0.6rem clamp(1rem, 4vw, 3rem);
+  background: var(--color-espresso); color: var(--color-cream); text-decoration: none; font-family: var(--font-mono); font-size: 0.85rem;
+}
+
+.shell__main { padding: clamp(1.25rem, 4vw, 3rem); max-width: 72rem; width: 100%; margin: 0 auto; }
+
+.shell__footer { padding: var(--space-5) clamp(1rem, 4vw, 3rem); border-top: 1px solid var(--color-chrome); font-size: 0.82rem; opacity: 0.8; }
+.shell__footer p { margin: 0; }
+.shell__footer-mark { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: var(--space-2) !important; }
+
+@media (max-width: 640px) {
+  .shell__user { display: none; }
+}

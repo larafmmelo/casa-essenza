@@ -243,3 +243,30 @@ PostgreSQL, a comparação com `timestamptz` precisa ser revista antes de public
 - Busca vetorial: não implementada, só busca textual.
 - Painel visual e gerenciamento de lotes em tela: Etapa 7. Lotes ainda são o campo `lot_or_vintage`.
 - Pesos do churn não calibrados com dados reais.
+
+## Etapa 7: frontend e refinamento
+
+### Dependências adicionadas
+React Router (rotas), Recharts (radar do perfil), Lucide (ícones), Vitest com jsdom e Testing Library (testes). Não há outros frameworks de interface.
+
+### Estado global só para a sessão e o cronômetro
+Sessão e cronômetro ficam em provedores no topo da aplicação. O resto usa estado local e o hook `useAsync`, que cancela requisições obsoletas ao trocar filtros.
+
+### Cronômetro que sobrevive à navegação
+O estado do Brew Timer fica no provedor acima das rotas. O tempo é calculado com `Date.now()`, então não depende de a tela estar montada. Um teste automatizado troca de tela com o cronômetro rodando e confere que a contagem continua. Um banner no topo mostra a extração em andamento.
+
+### Regras de negócio continuam no servidor
+A janela de 48 horas, a compatibilidade mínima de troca, a ordem do tracker e a permissão de avaliar produtos são decididas pela API. A interface só mostra o que a API informa e exibe as mensagens de erro.
+
+### Modo demonstrativo declarado na tela
+O Sommelier mostra "Modo demonstrativo · sem modelo de linguagem". A playlist mostra "sem áudio". Não há nada que pareça uma integração real que não existe.
+
+### Padrões de interface
+Estados de carregamento, erro, ausência de dados e sucesso aparecem com o mesmo componente. Erros de API usam `role="alert"` e avisos de estado usam `role="status"`. Formulários validam antes de enviar e associam mensagens aos campos.
+
+### Pendências da Etapa 7
+- Upload de foto no diário ainda não tem tela; o endpoint existe desde a Etapa 5.
+- Painel admin mostra indicadores, mas o gerenciamento visual de produtos, produtores e regiões ainda não foi feito.
+- Dois avisos do oxlint sobre `setState` dentro de efeito permanecem de propósito: um sincroniza o cronômetro com o tempo, o outro sincroniza o hook de carregamento com a requisição.
+- Não foi feita verificação em navegadores diferentes do Chrome headless, nem testes de acessibilidade automatizados.
+- Responsividade foi verificada só em largura de desktop com capturas; celulares ainda precisam de conferência manual.
