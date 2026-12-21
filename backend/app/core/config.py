@@ -1,6 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,6 +18,19 @@ class Settings(BaseSettings):
     app_env: Literal["development", "test", "production"] = "development"
     # Lista em JSON no ambiente, ex.: CORS_ORIGINS='["http://localhost:5173"]'
     cors_origins: list[str] = ["http://localhost:5173"]
+
+    # Caminho local do SQLite de desenvolvimento. Não contém segredos.
+    database_url: str = "sqlite:///./casa_essenza.db"
+
+    # Obrigatória: sem ela a aplicação não inicia. Mínimo de 32 caracteres para HS256.
+    jwt_secret_key: str = Field(min_length=32)
+    jwt_algorithm: Literal["HS256"] = "HS256"
+    access_token_expire_minutes: int = Field(default=60, ge=1)
+
+    # Usadas somente pelo seed do administrador inicial (scripts/seed_admin.py).
+    admin_seed_name: str | None = None
+    admin_seed_email: str | None = None
+    admin_seed_password: str | None = None
 
 
 @lru_cache
