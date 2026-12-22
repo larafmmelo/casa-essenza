@@ -1,5 +1,10 @@
 # Sobe a API em contêiner. O frontend continua rodando com `npm run dev`
 # (o proxy do Vite aponta para 127.0.0.1:8000, que este serviço expõe).
+#
+# Antes de subir, crie backend/.env a partir de backend/.env.example.
+# Para criar as tabelas e o administrador inicial dentro do contêiner:
+#   docker compose run --rm api alembic upgrade head
+#   docker compose run --rm api python -m scripts.seed_admin
 services:
   api:
     build: ./backend
@@ -8,3 +13,14 @@ services:
     env_file:
       - path: ./backend/.env
         required: false
+    # Sobrescreve o DATABASE_URL do .env: dentro do contêiner, o banco fica no volume.
+    environment:
+      DATABASE_URL: sqlite:////app/data/casa_essenza.db
+    volumes:
+      - api-data:/app/data
+      - api-uploads:/app/uploads
+    restart: unless-stopped
+
+volumes:
+  api-data:
+  api-uploads:
