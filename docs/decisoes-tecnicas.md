@@ -293,7 +293,7 @@ Compatibilidade, cadastro e autenticação, RBAC, regras de assinatura, janela d
 - Token no `localStorage` do navegador. Em produção, o esperado é cookie HttpOnly.
 - Banco SQLite. A migração e o seed não foram verificados em PostgreSQL.
 - Aviso de depreciação do Starlette ainda pendente de decisão.
-- O `ruff`/`pyflakes` acusa `app.models` não usado em `migrations/env.py`. O import é intencional: registra os modelos no metadata do Alembic.
+- O pyflakes acusa `app.models` não usado em `migrations/env.py`. O import é intencional: registra os modelos no metadata do Alembic.
 
 ### Demonstração
 Capturas reais foram feitas em Chrome headless com o backend e o catálogo de demonstração: início, catálogo, harmonização, cronômetro e playlist. A captura do Swagger ficou em branco, porque o CDN dele estava bloqueado, e foi removida. O `demo.gif` ainda não foi gravado.
