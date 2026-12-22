@@ -81,3 +81,13 @@ def fixed_today(monkeypatch) -> date:
     monkeypatch.setattr("app.api.subscriptions.today_utc", lambda: today)
     monkeypatch.setattr("app.api.simulator.today_utc", lambda: today)
     return today
+
+
+@pytest.fixture(autouse=True)
+def _reset_login_limiter():
+    # O limitador guarda estado no processo: zera entre os testes para que um teste não afete o outro.
+    from app.services.login_limiter import login_limiter
+
+    login_limiter.clear()
+    yield
+    login_limiter.clear()
