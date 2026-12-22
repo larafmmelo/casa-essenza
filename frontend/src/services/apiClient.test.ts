@@ -52,7 +52,7 @@ describe('cliente da API', () => {
 
     await request('/auth/me', { token: 'abc.def.ghi' })
 
-    const [, init] = spy.mock.calls[0]
-    expect((init?.headers as Record<string, string>).Authorization).toBe('Bearer abc.def.ghi')
+    const init = spy.mock.calls[0][1] as RequestInit
+    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer abc.def.ghi')
   })
 })
