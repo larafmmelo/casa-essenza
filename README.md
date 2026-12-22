@@ -222,10 +222,10 @@ O detalhe de cada decisão está em [docs/decisoes-tecnicas.md](docs/decisoes-te
 - **Playlist:** faixas fictícias, sem áudio e sem links. Nenhuma música protegida é usada.
 - **Banco:** SQLite em desenvolvimento. A migração e o seed foram verificados só em SQLite.
 - **Fotos:** gravadas em disco local, sem armazenamento externo.
-- **Login:** não há limitação de tentativas nem renovação de token. Esses pontos ficam como evolução.
+- **Login:** há limite de 5 falhas por e-mail em 15 minutos, depois disso a API responde HTTP 429. O contador fica em memória: reinicia com o processo e não é compartilhado entre réplicas. Não há renovação de token.
 - **Frontend:** o token fica no `localStorage`, o que expõe a sessão a scripts injetados na página. Para produção, o esperado é cookie HttpOnly.
 - **Docker:** o build ainda não foi executado; ver seção 8.
-- **Telas:** o gerenciamento visual de catálogo no painel e o upload de foto no diário ainda não têm tela.
+- **Telas:** o diário aceita foto (JPEG, PNG ou WEBP, até 3 MB) e o painel cadastra produtos, produtores e regiões e desativa produtos. Ainda não há tela para editar um produto existente.
 - **Verificação visual:** capturas feitas em Chrome headless, em largura de desktop. Celular e outros navegadores não foram conferidos.
 
 ## 14. Dados e cobranças fictícios
@@ -243,6 +243,8 @@ Produtos, produtores, regiões, preços, frete, descontos, cobranças, faixas mu
 | Harmonização (Pairing Studio) | `docs/assets/tela-harmonizacao.png` |
 | Brew Timer com etapas da receita | `docs/assets/tela-cronometro.png` |
 | Playlist de demonstração | `docs/assets/tela-playlist.png` |
+| Diário de degustação com foto | `docs/assets/tela-diario.png` |
+| Painel administrativo | `docs/assets/tela-admin.png` |
 
 ![Catálogo](docs/assets/tela-catalogo.png)
 
@@ -252,7 +254,7 @@ Produtos, produtores, regiões, preços, frete, descontos, cobranças, faixas mu
 
 - **`docs/assets/swagger.png`:** a captura do Swagger UI ainda não foi feita. O Swagger carrega recursos de um CDN, que estava bloqueado no ambiente de captura.
 - **`docs/assets/demo.gif`:** ainda não foi gravado. Roteiro sugerido, nesta ordem: cadastro e login; perfil de paladar com radar; catálogo com filtro; assinatura e caixa com troca dentro de 48 horas; diário de degustação; harmonização; Brew Timer navegando para outra tela e voltando; painel administrativo com indicadores e risco de churn.
-- **Telas logadas:** as capturas de perfil, assinatura, diário, Sommelier e painel dependem de sessão e ainda não foram feitas.
+- **Telas logadas:** diário e painel já estão em `docs/assets`. Assinatura, paladar e Sommelier foram capturadas em desktop, mas ainda não foram incluídas no repositório.
 
 ## Licença
 
