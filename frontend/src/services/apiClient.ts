@@ -16,6 +16,8 @@ const GATEWAY_ERROR_STATUSES = [502, 503, 504]
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
+  // Upload multipart: o navegador define o Content-Type com o limite (boundary).
+  formData?: FormData
   token?: string | null
   signal?: AbortSignal
 }
@@ -48,6 +50,7 @@ function traduzirValidacao(msg: string): string {
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (options.body !== undefined) headers['Content-Type'] = 'application/json'
+  const payload = options.formData ?? (options.body === undefined ? undefined : JSON.stringify(options.body))
   if (options.token) headers.Authorization = `Bearer ${options.token}`
 
   let response: Response
@@ -55,7 +58,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     response = await fetch(`${API_PREFIX}${path}`, {
       method: options.method ?? 'GET',
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body: payload,
       signal: options.signal,
     })
   } catch (error) {

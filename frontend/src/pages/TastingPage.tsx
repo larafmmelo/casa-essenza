@@ -5,7 +5,10 @@ import { useAuth } from '../hooks/useAuth'
 import { messageOf, useAsync } from '../hooks/useAsync'
 import { formatDate, productTypeLabel } from '../lib/labels'
 import { listBoxes, listSubscriptions } from '../services/subscriptionService'
-import { createTastingEntry, listTastingEntries } from '../services/tastingService'
+import { createTastingEntry, listTastingEntries, uploadTastingPhoto } from '../services/tastingService'
+import { TastingPhoto } from '../components/TastingPhoto'
+
+const MAX_PHOTO_BYTES = 3 * 1024 * 1024
 import type { Product } from '../types/api'
 
 // Produtos que chegaram em caixas entregues. Só eles podem ser avaliados no diário.
@@ -25,8 +28,26 @@ export function TastingPage() {
   const entries = useAsync(() => (token ? listTastingEntries(token) : Promise.resolve([])), [token])
   const delivered = useAsync(() => (token ? loadDelivered(token) : Promise.resolve([])), [token])
   const [feedback, setFeedback] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
+  const [photoVersion, setPhotoVersion] = useState(0)
 
   if (!token) return null
+
+  async function handlePhoto(entryId: number, file: File | undefined) {
+    if (!file || !token) return
+    // Checagem rápida no navegador; o servidor valida tamanho e conteúdo de novo.
+    if (file.size > MAX_PHOTO_BYTES) {
+      setFeedback({ tone: 'error', text: 'A foto excede o limite de 3 MB.' })
+      return
+    }
+    try {
+      await uploadTastingPhoto(token, entryId, file)
+      setPhotoVersion((version) => version + 1)
+      entries.reload()
+      setFeedback({ tone: 'ok', text: 'Foto enviada.' })
+    } catch (error) {
+      setFeedback({ tone: 'error', text: messageOf(error) })
+    }
+  }
 
   return (
     <div className="page">
@@ -61,7 +82,12 @@ export function TastingPage() {
                   <h3 className="card__title">{entry.product.name}</h3>
                   <p className="stars" aria-label={`Nota ${entry.rating} de 5`}>{'★'.repeat(entry.rating)}{'☆'.repeat(5 - entry.rating)}</p>
                   {entry.sensory_notes && <p className="card__notes">{entry.sensory_notes}</p>}
+                  {entry.has_photo && <TastingPhoto entryId={entry.id} token={token} refreshKey={photoVersion} />}
                   <p className="card__meta">Registrado em {formatDate(entry.created_at)}</p>
+                  <label className="field">
+                    <span className="field__label">Adicionar foto (JPEG, PNG ou WEBP, até 3 MB)</span>
+                    <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => handlePhoto(entry.id, event.target.files?.[0])} />
+                  </label>
                 </article>
               </li>
             ))}

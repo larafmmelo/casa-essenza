@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { AdminCatalogSection } from '../components/AdminCatalogSection'
 import { StateMessage } from '../components/StateMessage'
 import { useAuth } from '../hooks/useAuth'
 import { messageOf, useAsync } from '../hooks/useAsync'
@@ -143,6 +144,8 @@ export function AdminPage() {
           </div>
         )}
       </section>
+
+      <AdminCatalogSection token={token} />
 
       <BoxStatusForm token={token} onResult={(next) => setFeedback(next)} />
     </div>

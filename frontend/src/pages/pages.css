@@ -84,3 +84,5 @@
 .player__fill { height: 100%; background: var(--color-ice-blue); transition: width 300ms linear; }
 .player__controls { display: flex; gap: var(--space-2); justify-content: center; }
 .player__note { margin: 0; font-size: 0.78rem; }
+
+.tasting-photo { width: 100%; max-height: 220px; object-fit: cover; border-radius: var(--radius-card); border: 1px solid var(--color-chrome); }

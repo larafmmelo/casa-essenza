@@ -289,7 +289,7 @@ Migrações, seeds e `alembic.ini` entraram na imagem, para que `docker compose 
 Compatibilidade, cadastro e autenticação, RBAC, regras de assinatura, janela de 48 horas, idempotência de cobrança, transições de status e risco de churn têm testes próprios. Nenhum teste novo foi necessário para fechar a lista.
 
 ### Limitações conhecidas e não corrigidas
-- Login sem limitação de tentativas e sem renovação de token.
+- Limitador de login em memória: 5 falhas por e-mail em 15 minutos, depois HTTP 429. Não é compartilhado entre processos. Sem renovação de token.
 - Token no `localStorage` do navegador. Em produção, o esperado é cookie HttpOnly.
 - Banco SQLite. A migração e o seed não foram verificados em PostgreSQL.
 - Aviso de depreciação do Starlette ainda pendente de decisão.
@@ -297,3 +297,13 @@ Compatibilidade, cadastro e autenticação, RBAC, regras de assinatura, janela d
 
 ### Demonstração
 Capturas reais foram feitas em Chrome headless com o backend e o catálogo de demonstração: início, catálogo, harmonização, cronômetro e playlist. A captura do Swagger ficou em branco, porque o CDN dele estava bloqueado, e foi removida. O `demo.gif` ainda não foi gravado.
+
+### Pendências finais desta etapa
+
+**Limitador de login.** Escolhi um contador em memória por e-mail normalizado: 5 falhas em uma janela de 15 minutos. Alternativas: limitar por IP (falha atrás de proxy, onde todos os usuários parecem ter o mesmo IP) ou usar Redis (adiciona um serviço só para isso). Em memória basta para uma instância SQLite e os testes cobrem o bloqueio e a expiração da janela.
+
+**Upload de foto no diário.** A foto é enviada por `multipart/form-data` com o token no cabeçalho. A página busca a imagem como blob e cria uma URL local, que é revogada ao sair da tela. Alternativa: `<img src>` direto na API, que não envia o cabeçalho `Authorization` e exigiria cookie ou URL assinada.
+
+**Catálogo no painel.** O formulário de produto reaproveita as mesmas faixas de 0 a 100 do cadastro da API. Edição de produto existente (PATCH) não tem tela nesta etapa.
+
+**Capturas.** As telas logadas foram geradas com Chrome headless e puppeteer-core, com dados de demonstração. A foto do diário é uma imagem gerada, não uma foto real.
