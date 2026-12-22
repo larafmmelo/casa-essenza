@@ -270,3 +270,30 @@ Estados de carregamento, erro, ausência de dados e sucesso aparecem com o mesmo
 - Dois avisos do oxlint sobre `setState` dentro de efeito permanecem de propósito: um sincroniza o cronômetro com o tempo, o outro sincroniza o hook de carregamento com a requisição.
 - Não foi feita verificação em navegadores diferentes do Chrome headless, nem testes de acessibilidade automatizados.
 - Responsividade foi verificada só em largura de desktop com capturas; celulares ainda precisam de conferência manual.
+
+## Etapa 8: qualidade, segurança e publicação
+
+### Revisão de segurança feita nesta etapa
+- Varredura do código por `print`, `console.log`, `except:` genérico, segredos literais e arquivos sensíveis rastreados. Nada foi encontrado. O único `except` silencioso (ao apagar foto já removida) ganhou comentário explicando o motivo.
+- A configuração não tem segredos padrão. `JWT_SECRET_KEY` é obrigatória e a aplicação não sobe sem ela.
+- A imagem Docker passou a rodar com usuário sem privilégios e a gravar só em `/app/data` e `/app/uploads`, que são volumes.
+- O `.dockerignore` agora exclui também `data/` e `uploads/`, para que bancos e fotos nunca entrem na imagem.
+
+### Docker: revisado, mas não verificado com build
+O registro de imagens do Docker estava bloqueado pelo proxy do ambiente, então o `docker build` não foi executado. Em vez disso, simulei o layout da imagem numa pasta temporária: usuário não-root, `alembic upgrade head`, seed do administrador, servidor e o próprio comando do healthcheck. Tudo passou. Isso não substitui o build real, e a seção Docker do README deixa essa pendência explícita.
+
+### Migrações e seed na imagem
+Migrações, seeds e `alembic.ini` entraram na imagem, para que `docker compose run` consiga criar o banco e o administrador. Sem isso, o contêiner só serviria para uma base já pronta.
+
+### Cobertura de testes conferida contra a lista obrigatória
+Compatibilidade, cadastro e autenticação, RBAC, regras de assinatura, janela de 48 horas, idempotência de cobrança, transições de status e risco de churn têm testes próprios. Nenhum teste novo foi necessário para fechar a lista.
+
+### Limitações conhecidas e não corrigidas
+- Login sem limitação de tentativas e sem renovação de token.
+- Token no `localStorage` do navegador. Em produção, o esperado é cookie HttpOnly.
+- Banco SQLite. A migração e o seed não foram verificados em PostgreSQL.
+- Aviso de depreciação do Starlette ainda pendente de decisão.
+- O pyflakes acusa `app.models` não usado em `migrations/env.py`. O import é intencional: registra os modelos no metadata do Alembic.
+
+### Demonstração
+Capturas reais foram feitas em Chrome headless com o backend e o catálogo de demonstração: início, catálogo, harmonização, cronômetro e playlist. A captura do Swagger ficou em branco, porque o CDN dele estava bloqueado, e foi removida. O `demo.gif` ainda não foi gravado.

@@ -113,4 +113,6 @@ def _remove_file(path: Path) -> None:
     try:
         path.unlink()
     except FileNotFoundError:
-        pass
+        # Arquivo já removido (ex.: limpeza anterior interrompida). O registro já saiu do banco,
+        # então não há o que recuperar e não há motivo para falhar a requisição.
+        return
